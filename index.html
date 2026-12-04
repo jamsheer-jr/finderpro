@@ -603,8 +603,8 @@ input[type=text],input[type=number],select,textarea{border-radius:14px;font-size
 .hero-typing #heroTypingWord { color: #fff; }
 .hero-caret { color: #ffd75e; animation: heroBlink 0.9s steps(1) infinite; }
 @keyframes heroBlink { 50% { opacity: 0; } }
-.hero-counters { display: flex; gap: 10px; justify-content: center; margin: 14px 0 4px; flex-wrap: wrap; }
-.hero-counters .hc { background: rgba(255,255,255,.08); border: 1px solid rgba(255,215,94,.35); border-radius: 14px; padding: 8px 10px; min-width: 78px; text-align: center; }
+.hero-counters { display: flex; gap: 8px; justify-content: center; margin: 14px 0 4px; flex-wrap: nowrap; }
+.hero-counters .hc { flex: 1 1 0; background: rgba(255,255,255,.08); border: 1px solid rgba(255,215,94,.35); border-radius: 14px; padding: 8px 6px; min-width: 0; text-align: center; }
 .hero-counters .hc b { display: block; font-size: 1.25rem; color: #ffd75e; line-height: 1.1; }
 .hero-counters .hc span { font-size: .72rem; text-transform: uppercase; letter-spacing: .8px; color: rgba(255,255,255,.75); }
 .hero-trending { display: flex; gap: 7px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 12px 0 2px; }
@@ -1022,7 +1022,6 @@ Samsung A30s</code>
               <div class="hc"><b id="hcGroups">0</b><span>Groups</span></div>
               <div class="hc"><b>4</b><span>Categories</span></div>
             </div>
-            <div class="hero-trending"><span class="ht-label">🔥 Trending</span><button type="button" class="ht-chip" data-q="A10">A10</button><button type="button" class="ht-chip" data-q="Realme 6">Realme 6</button><button type="button" class="ht-chip" data-q="Vivo Y20">Vivo Y20</button><button type="button" class="ht-chip" data-q="Redmi Note 13">Redmi Note 13</button><button type="button" class="ht-chip" data-q="Samsung A31">Samsung A31</button><button type="button" class="ht-chip" data-q="Oppo A53">Oppo A53</button></div>
         </div>
 
         <!-- Pill Toggle Navigation Bar -->
@@ -3747,18 +3746,6 @@ function csvRows(t){const rows=[];let r=[],c='',q=false;const d=(t.split('\n')[0
       }
     } catch (e) { if (tries > 60) clearInterval(poll); }
   }, 500);
-  // Trending chips -> instant glass search
-  document.querySelectorAll(".ht-chip").forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      var q = chip.getAttribute("data-q");
-      try { if (typeof switchTabAndPill === "function") switchTabAndPill("glass"); } catch (e) {}
-      var input = document.getElementById("searchInput");
-      if (input) input.value = q;
-      try { executeSearch("glass", "searchInput", "results", glassGroups, "Glass Match Found"); } catch (e) {}
-      var res = document.getElementById("results");
-      if (res) res.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  });
 })();
 </script>
 </body>
