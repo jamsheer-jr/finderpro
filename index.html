@@ -1563,13 +1563,28 @@ Samsung A30s</code>
             }
         }
 
+        function ufpCacheGet(type) {
+            try { let v = localStorage.getItem('ufp_cache_' + type); return v ? JSON.parse(v) : null; } catch(e) { return null; }
+        }
+        function ufpCacheSet(type, groups) {
+            try { localStorage.setItem('ufp_cache_' + type, JSON.stringify(groups)); } catch(e) {}
+        }
         function loadDataFromCloud() {
+            // Offline-first: show last saved data instantly, then refresh from cloud silently.
+            let cg = ufpCacheGet('glass');   if (Array.isArray(cg) && cg.length) glassGroups = cg;
+            let cc = ufpCacheGet('cover');   if (Array.isArray(cc) && cc.length) coverGroups = cc;
+            let cb = ufpCacheGet('battery'); if (Array.isArray(cb) && cb.length) batteryGroups = cb;
+            let cm = ufpCacheGet('combo');   if (Array.isArray(cm) && cm.length) comboGroups = cm;
+            if (glassGroups.length || coverGroups.length || batteryGroups.length || comboGroups.length) {
+                updateStatsBanner(); renderLatestUpdates();
+                renderBrandChips('glass', glassGroups); renderBrandChips('cover', coverGroups);
+                renderBrandChips('battery', batteryGroups); renderBrandChips('combo', comboGroups);
+            }
+
             db.collection("settings").doc("adminEmails").get().then((doc) => {
                 if (doc.exists && Array.isArray(doc.data().emails)) {
                     extraAdminEmails = doc.data().emails.map(e => String(e).toLowerCase().trim()).filter(Boolean);
                 }
-                // Re-check admin button visibility now that the extra-admins list has loaded
-                // (covers the case where auth resolved before this list did).
                 if (isAdminUser(currentUserEmail)) {
                     let adminBtn = document.getElementById("adminPanelMenuBtn");
                     if (adminBtn) adminBtn.style.display = "flex";
@@ -1583,22 +1598,22 @@ Samsung A30s</code>
             }).catch(err => console.log("Marquee sync err", err));
 
             db.collection("settings").doc("glassDatabase").get().then((doc) => {
-                if (doc.exists && doc.data().groups?.length > 0) glassGroups = doc.data().groups;
+                if (doc.exists && doc.data().groups?.length > 0) { glassGroups = doc.data().groups; ufpCacheSet('glass', glassGroups); }
                 updateStatsBanner(); renderLatestUpdates(); renderBrandChips('glass', glassGroups);
             }).catch(err => console.log("Glass DB err", err));
 
             db.collection("settings").doc("coverDatabase").get().then((doc) => {
-                if (doc.exists && doc.data().groups?.length > 0) coverGroups = doc.data().groups;
+                if (doc.exists && doc.data().groups?.length > 0) { coverGroups = doc.data().groups; ufpCacheSet('cover', coverGroups); }
                 updateStatsBanner(); renderLatestUpdates(); renderBrandChips('cover', coverGroups);
             }).catch(err => console.log("Cover DB err", err));
 
             db.collection("settings").doc("batteryDatabase").get().then((doc) => {
-                if (doc.exists && doc.data().groups?.length > 0) batteryGroups = doc.data().groups;
+                if (doc.exists && doc.data().groups?.length > 0) { batteryGroups = doc.data().groups; ufpCacheSet('battery', batteryGroups); }
                 updateStatsBanner(); renderLatestUpdates(); renderBrandChips('battery', batteryGroups);
             }).catch(err => console.log("Battery DB err", err));
 
             db.collection("settings").doc("comboDatabase").get().then((doc) => {
-                if (doc.exists && doc.data().groups?.length > 0) comboGroups = doc.data().groups;
+                if (doc.exists && doc.data().groups?.length > 0) { comboGroups = doc.data().groups; ufpCacheSet('combo', comboGroups); }
                 updateStatsBanner(); renderLatestUpdates(); renderBrandChips('combo', comboGroups);
             }).catch(err => console.log("Combo DB err", err));
         }
