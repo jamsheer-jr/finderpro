@@ -597,6 +597,20 @@ input[type=text],input[type=number],select,textarea{border-radius:14px;font-size
 .bnav-btn.active{background:linear-gradient(160deg,#ffc93c,#f0a500);color:#241a00}
 .bnav-btn:active{transform:scale(.94)}
 @media (min-width:900px){.bnav{display:none}.floating-chat-btn{display:block!important}}
+
+/* ===== Hero innovations ===== */
+.hero-typing { margin: 2px 0 0; font-size: 1.02rem; font-weight: 700; color: #ffd75e; letter-spacing: .2px; }
+.hero-typing #heroTypingWord { color: #fff; }
+.hero-caret { color: #ffd75e; animation: heroBlink 0.9s steps(1) infinite; }
+@keyframes heroBlink { 50% { opacity: 0; } }
+.hero-counters { display: flex; gap: 10px; justify-content: center; margin: 14px 0 4px; flex-wrap: wrap; }
+.hero-counters .hc { background: rgba(255,255,255,.08); border: 1px solid rgba(255,215,94,.35); border-radius: 14px; padding: 8px 16px; min-width: 92px; text-align: center; }
+.hero-counters .hc b { display: block; font-size: 1.25rem; color: #ffd75e; line-height: 1.1; }
+.hero-counters .hc span { font-size: .72rem; text-transform: uppercase; letter-spacing: .8px; color: rgba(255,255,255,.75); }
+.hero-trending { display: flex; gap: 7px; justify-content: center; align-items: center; flex-wrap: wrap; margin: 12px 0 2px; }
+.ht-label { font-size: .8rem; font-weight: 700; color: rgba(255,255,255,.85); }
+.ht-chip { border: 1px solid rgba(255,215,94,.5); background: rgba(255,215,94,.12); color: #ffe9a8; border-radius: 999px; padding: 6px 12px; font-size: .82rem; font-weight: 600; cursor: pointer; }
+.ht-chip:active { transform: scale(.96); }
 </style>
 </head>
 <body>
@@ -1002,6 +1016,13 @@ Samsung A30s</code>
             <h1 class="app-title">Universal Finder Pro</h1>
             <div class="app-subtitle">Glass · Cover · Battery · Combo</div>
             <p class="hero-hint">👋 Just type a model — compatible items appear instantly.</p>
+            <p class="hero-typing">Find your <span id="heroTypingWord">Glass</span><span class="hero-caret">|</span></p>
+            <div class="hero-counters">
+              <div class="hc"><b id="hcModels">0</b><span>Models</span></div>
+              <div class="hc"><b id="hcGroups">0</b><span>Groups</span></div>
+              <div class="hc"><b>4</b><span>Categories</span></div>
+            </div>
+            <div class="hero-trending"><span class="ht-label">🔥 Trending</span><button type="button" class="ht-chip" data-q="A10">A10</button><button type="button" class="ht-chip" data-q="Realme 6">Realme 6</button><button type="button" class="ht-chip" data-q="Vivo Y20">Vivo Y20</button><button type="button" class="ht-chip" data-q="Redmi Note 13">Redmi Note 13</button><button type="button" class="ht-chip" data-q="Samsung A31">Samsung A31</button><button type="button" class="ht-chip" data-q="Oppo A53">Oppo A53</button></div>
         </div>
 
         <!-- Pill Toggle Navigation Bar -->
@@ -1155,7 +1176,7 @@ Samsung A30s</code>
 
         <!-- Footer -->
         <div class="footer-section">
-            <p>⚡ Powered by <a href="https://www.instagram.com/Fix.Machan" target="_blank"><b>@Fix.Machan</b></a> | App Version 6.0</p>
+            <p>⚡ Powered by <a href="https://www.instagram.com/Fix.Machan" target="_blank"><b>@Fix.Machan</b></a> | App Version 6.1</p>
         </div>
     </div>
 
@@ -3687,5 +3708,58 @@ function csvRows(t){const rows=[];let r=[],c='',q=false;const d=(t.split('\n')[0
     function navGo(t){if(typeof switchTabAndPill==='function'){switchTabAndPill(t);}syncNav(t);window.scrollTo({top:0,behavior:'smooth'});}
     document.querySelectorAll('.pill-btn').forEach(function(b){b.addEventListener('click',function(){var m=(b.getAttribute('onclick')||'').match(/switchTab\('(\w+)'/);if(m)syncNav(m[1]);});});
     </script>
+
+<script>
+(function () {
+  // Typing headline
+  var words = [["Glass", "#ffd75e"], ["Cover", "#7dd3fc"], ["Battery", "#86efac"], ["Combo", "#f0abfc"]];
+  var el = document.getElementById("heroTypingWord");
+  if (el) {
+    var wi = 0, ci = words[0][0].length, del = true;
+    el.style.color = words[0][1];
+    setInterval(function () {
+      var w = words[wi][0];
+      if (del) { ci--; if (ci <= 0) { del = false; wi = (wi + 1) % words.length; el.style.color = words[wi][1]; } }
+      else { ci++; if (ci >= w.length) { ci = w.length; del = true; } }
+      el.textContent = words[wi][0].slice(0, ci);
+    }, 110);
+  }
+  // Live counters (wait for Firestore data)
+  function animate(id, target) {
+    var n = document.getElementById(id); if (!n) return;
+    var cur = 0, step = Math.max(1, Math.round(target / 40));
+    var t = setInterval(function () { cur += step; if (cur >= target) { cur = target; clearInterval(t); } n.textContent = cur.toLocaleString("en-IN"); }, 30);
+  }
+  var tries = 0;
+  var poll = setInterval(function () {
+    tries++;
+    try {
+      var gs = (typeof glassGroups !== "undefined") ? glassGroups : [];
+      var cs = (typeof coverGroups !== "undefined") ? coverGroups : [];
+      var bs = (typeof batteryGroups !== "undefined") ? batteryGroups : [];
+      var ms = (typeof comboGroups !== "undefined") ? comboGroups : [];
+      var groups = gs.length + cs.length + bs.length + ms.length;
+      if (groups > 0 || tries > 60) {
+        clearInterval(poll);
+        var models = 0;
+        [gs, cs, bs, ms].forEach(function (arr) { arr.forEach(function (g) { models += (g.models ? g.models.length : 0); }); });
+        animate("hcModels", models); animate("hcGroups", groups);
+      }
+    } catch (e) { if (tries > 60) clearInterval(poll); }
+  }, 500);
+  // Trending chips -> instant glass search
+  document.querySelectorAll(".ht-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var q = chip.getAttribute("data-q");
+      try { if (typeof switchTabAndPill === "function") switchTabAndPill("glass"); } catch (e) {}
+      var input = document.getElementById("searchInput");
+      if (input) input.value = q;
+      try { executeSearch("glass", "searchInput", "results", glassGroups, "Glass Match Found"); } catch (e) {}
+      var res = document.getElementById("results");
+      if (res) res.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+})();
+</script>
 </body>
 </html>
