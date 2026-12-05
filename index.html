@@ -3127,7 +3127,7 @@ Samsung A30s</code>
             let groups = isGlass ? glassGroups : (isCover ? coverGroups : (isBat ? batteryGroups : comboGroups));
             let matched = [];
             groups.forEach(g => g.models.forEach(m => { if(m.toLowerCase().includes(query) && !matched.includes(m)) matched.push(m); }));
-            matched = matched.slice(0, 5);
+            matched = matched.slice(0, 30);
             if(matched.length > 0) {
                 matched.forEach(m => {
                     let d = document.createElement("div"); d.className = "suggestion-item"; d.innerText = m;
